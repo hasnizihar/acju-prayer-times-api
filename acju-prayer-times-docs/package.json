@@ -6,6 +6,7 @@
     "build": "next build --webpack",
     "dev": "next dev",
     "start": "next start",
+    "test": "node --test tests/app-release.node.mjs",
     "types:check": "next typegen && tsc --noEmit"
   },
   "dependencies": {

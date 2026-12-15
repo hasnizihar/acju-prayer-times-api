@@ -2,6 +2,11 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import { PrayerTimesApp } from '@/components/PrayerTimesApp';
 import {
+  ANDROID_DOWNLOAD_PATH,
+  GITHUB_RELEASES_LIST_URL,
+  getLatestAndroidRelease,
+} from '@/lib/app-release';
+import {
   DEFAULT_LOCATION_SLUG,
   getApiV1BaseUrl,
   getColomboNow,
@@ -81,18 +86,20 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   const apiBase = await resolveServerApiV1BaseUrl();
 
-  const [locationsRes, healthRes, dailyRes, monthlyRes] = await Promise.all([
-    safeFetchJson<{ data?: LocationItem[] }>(`${apiBase}/locations`),
-    safeFetchJson<{ available_years?: number[] }>(`${apiBase}/health`),
-    safeFetchJson<DailyPrayerResponse>(
-      `${apiBase}/prayer-times/today?location=${encodeURIComponent(initialLocationSlug)}`,
-    ),
-    initialView === 'monthly'
-      ? safeFetchJson<MonthlyPrayerResponse>(
-          `${apiBase}/prayer-times/${encodeURIComponent(initialLocationSlug)}/${initialYear}/${String(initialMonth).padStart(2, '0')}`,
-        )
-      : Promise.resolve(null),
-  ]);
+  const [locationsRes, healthRes, dailyRes, monthlyRes, latestAndroidRelease] =
+    await Promise.all([
+      safeFetchJson<{ data?: LocationItem[] }>(`${apiBase}/locations`),
+      safeFetchJson<{ available_years?: number[] }>(`${apiBase}/health`),
+      safeFetchJson<DailyPrayerResponse>(
+        `${apiBase}/prayer-times/today?location=${encodeURIComponent(initialLocationSlug)}`,
+      ),
+      initialView === 'monthly'
+        ? safeFetchJson<MonthlyPrayerResponse>(
+            `${apiBase}/prayer-times/${encodeURIComponent(initialLocationSlug)}/${initialYear}/${String(initialMonth).padStart(2, '0')}`,
+          )
+        : Promise.resolve(null),
+      getLatestAndroidRelease(),
+    ]);
 
   const initialLocations = locationsRes?.data || [];
   const availableYears =
@@ -139,6 +146,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           initialYear={initialYear}
           initialMonth={initialMonth}
           availableYears={availableYears}
+          latestAndroidRelease={latestAndroidRelease}
         />
       </div>
 
@@ -155,7 +163,23 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               All Ceylon Jamiyyathul Ulama
             </a>
           </span>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <a
+              href={ANDROID_DOWNLOAD_PATH}
+              className="text-fd-foreground hover:underline transition-colors"
+            >
+              {latestAndroidRelease.version
+                ? `Android App (${latestAndroidRelease.version})`
+                : 'Android App'}
+            </a>
+            <a
+              href={GITHUB_RELEASES_LIST_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-fd-foreground transition-colors"
+            >
+              Releases
+            </a>
             <Link href="/guide" className="hover:text-fd-foreground transition-colors">
               Developer API
             </Link>
