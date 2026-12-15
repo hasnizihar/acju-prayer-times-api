@@ -146,7 +146,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           initialYear={initialYear}
           initialMonth={initialMonth}
           availableYears={availableYears}
-          latestAndroidRelease={latestAndroidRelease}
         />
       </div>
 

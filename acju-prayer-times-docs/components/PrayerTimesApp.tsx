@@ -1,14 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, Clock, Download } from 'lucide-react';
+import { CalendarDays, Clock } from 'lucide-react';
 import { LocationSelector } from '@/components/prayer/LocationSelector';
 import { DailySchedule } from '@/components/prayer/DailySchedule';
 import { MonthlyTable } from '@/components/prayer/MonthlyTable';
-import {
-  ANDROID_DOWNLOAD_PATH,
-  type AndroidReleaseInfo,
-} from '@/lib/app-release';
 import {
   DEFAULT_LOCATION_SLUG,
   formatClockDisplay,
@@ -40,7 +36,6 @@ interface PrayerTimesAppProps {
   initialYear: number;
   initialMonth: number;
   availableYears: number[];
-  latestAndroidRelease?: AndroidReleaseInfo | null;
 }
 
 export function PrayerTimesApp({
@@ -54,7 +49,6 @@ export function PrayerTimesApp({
   initialYear,
   initialMonth,
   availableYears,
-  latestAndroidRelease = null,
 }: PrayerTimesAppProps) {
   const [locations, setLocations] = useState<LocationItem[]>(initialLocations);
   const [selectedSlug, setSelectedSlug] = useState<string>(initialLocationSlug);
@@ -430,22 +424,6 @@ export function PrayerTimesApp({
     [locations, selectedSlug, daily],
   );
 
-  const downloadBadge = useMemo(() => {
-    if (latestAndroidRelease?.version && latestAndroidRelease?.sizeLabel) {
-      return `${latestAndroidRelease.version} · ${latestAndroidRelease.sizeLabel}`;
-    }
-    if (latestAndroidRelease?.version) {
-      return latestAndroidRelease.version;
-    }
-    return 'Android APK';
-  }, [latestAndroidRelease]);
-
-  const downloadAriaLabel = latestAndroidRelease?.version
-    ? `Download SalahSL Android APK ${latestAndroidRelease.version}${
-        latestAndroidRelease.sizeLabel ? ` (${latestAndroidRelease.sizeLabel})` : ''
-      }`
-    : 'Download SalahSL Android APK';
-
   return (
     <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-12 space-y-6">
       {/* Header Summary */}
@@ -460,27 +438,11 @@ export function PrayerTimesApp({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs sm:text-sm text-fd-muted-foreground">
+          <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-fd-muted-foreground">
             <span>{formatLongDate(clock.dateStr)}</span>
             <span className="font-mono tabular-nums text-fd-foreground px-2.5 py-1 rounded-md border border-fd-border bg-fd-card">
               {formatClockDisplay(clock, timeFormat)} SLT
             </span>
-            <a
-              href={ANDROID_DOWNLOAD_PATH}
-              aria-label={downloadAriaLabel}
-              title={
-                latestAndroidRelease?.apkName
-                  ? `Download ${latestAndroidRelease.apkName}`
-                  : 'Download latest SalahSL Android APK'
-              }
-              className="no-print inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/60 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
-            >
-              <Download className="w-3.5 h-3.5 shrink-0" />
-              <span>Download App</span>
-              <span className="font-mono text-[11px] text-emerald-700/80 dark:text-emerald-300/80 border-s border-emerald-500/30 ps-1.5">
-                {downloadBadge}
-              </span>
-            </a>
           </div>
         </div>
 

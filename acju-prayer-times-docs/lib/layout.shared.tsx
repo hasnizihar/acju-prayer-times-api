@@ -1,4 +1,6 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
+import { Download } from 'lucide-react';
+import { ANDROID_DOWNLOAD_PATH } from './app-release';
 import { appName, gitConfig } from './shared';
 
 export function BrandLogo() {
@@ -24,16 +26,43 @@ export function BrandLogo() {
   );
 }
 
+export function NavDownloadButton({ className }: { className?: string }) {
+  return (
+    <a
+      href={ANDROID_DOWNLOAD_PATH}
+      aria-label="Download SalahSL Android APK"
+      title="Download latest SalahSL Android APK"
+      className={`inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/60 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${className ?? ''}`}
+    >
+      <Download className="size-3.5 shrink-0" />
+      <span>Download App</span>
+    </a>
+  );
+}
+
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
       title: <BrandLogo />,
+      children: <NavDownloadButton className="ms-3 sm:hidden" />,
     },
     links: [
       { text: 'Prayer Times', url: '/' },
       { text: 'Docs', url: '/docs', active: 'nested-url' },
       { text: 'API Reference', url: '/docs/api-reference' },
       { text: 'Status', url: '/status' },
+      {
+        type: 'custom',
+        on: 'nav',
+        secondary: false,
+        children: <NavDownloadButton className="lg:hidden ms-2" />,
+      },
+      {
+        type: 'custom',
+        on: 'all',
+        secondary: true,
+        children: <NavDownloadButton />,
+      },
     ],
     githubUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
   };
